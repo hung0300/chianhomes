@@ -729,7 +729,7 @@
         </p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn btn-primary" id="modalBookRoomBtn">${t("Chọn đặt phòng này", "Book this room")}</button>
-          <a class="btn btn-secondary" href="${esc(DATA.meta.kiotVietUrl)}" target="_blank" rel="noopener">${t("Đặt qua KiotViet ↗", "Book on KiotViet ↗")}</a>
+          <a class="btn btn-secondary" href="${esc(DATA.meta.kiotVietUrl)}" target="_blank" rel="noopener">${t("Đặt phòng ↗", "Book ↗")}</a>
         </div>
       </div>
     `;
@@ -851,7 +851,7 @@
                 <div class="hotel-placeholder-overlay">${t("Ảnh thực tế Chian Hotel đang cập nhật", "Chian Hotel Gallery Coming Soon")}</div>
               </div>
               <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
-                <button class="btn btn-primary" id="hotelGalleryBookBtn">${t("Đặt phòng Chian Hotel (KiotViet)", "Book Chian Hotel (KiotViet)")}</button>
+                <button class="btn btn-primary" id="hotelGalleryBookBtn">${t("Đặt phòng Chian Hotel", "Book Chian Hotel")}</button>
                 <a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&query=20.2732,105.9638" target="_blank" rel="noopener">${t("Xem vị trí 75 Trịnh Tú ↗", "View 75 Trinh Tu Map ↗")}</a>
               </div>
             </div>`
@@ -940,8 +940,8 @@
           <h1 class="page-title">${t("Đặt phòng & Thanh toán", "Reservations & Payment")}</h1>
         </div>
         <div class="segmented-tabs">
-          <button class="seg-btn ${isHomestayKiot ? "active" : ""}" data-btab="kiotviet">${t("Chian 1 & 2 (KiotViet)", "Chian 1 & 2")}</button>
-          <button class="seg-btn ${isHotelKiot ? "active" : ""}" data-btab="kiotviet_hotel">${t("Chian Hotel (KiotViet)", "Chian Hotel")}</button>
+          <button class="seg-btn ${isHomestayKiot ? "active" : ""}" data-btab="kiotviet">${t("Chian Homestay", "Chian Homestay")}</button>
+          <button class="seg-btn ${isHotelKiot ? "active" : ""}" data-btab="kiotviet_hotel">${t("Chian Hotel", "Chian Hotel")}</button>
           <button class="seg-btn ${state.bookingTab === "quick" ? "active" : ""}" data-btab="quick">${t("Tính giá nhanh", "Quick Estimate")}</button>
         </div>
       </div>
@@ -959,8 +959,8 @@
                   ${
                     isHotelKiot
                       ? t(
-                          "Liên kết đặt phòng KiotViet chính thức cho Chian Hotel tại 75 Đường Trịnh Tú, TP. Hoa Lư, Ninh Bình.",
-                          "Official KiotViet booking portal for Chian Hotel at 75 Trinh Tu St, Hoa Lu, Ninh Binh."
+                          "Liên kết đặt phòng chính thức cho Chian Hotel tại 75 Đường Trịnh Tú, TP. Hoa Lư, Ninh Bình.",
+                          "Official booking portal for Chian Hotel at 75 Trinh Tu St, Hoa Lu, Ninh Binh."
                         )
                       : t(
                           "Đồng bộ trực tiếp với KiotViet Hotel — đơn đặt phòng và thanh toán QR chuyển thẳng về Chian Homestay Hoa Lư.",
@@ -1112,8 +1112,8 @@
               </div>
               <p style="font-size:12px; color:var(--text-muted); margin:4px 0 0;">
                 ${t(
-                  "Chian Homestay chỉ nhận đặt cọc qua Zalo 0973 030 110 hoặc KiotViet chính thức. Hỗ trợ Video Call xem phòng trước khi cọc.",
-                  "Deposits are accepted only via official Zalo (0973 030 110) or KiotViet portal. Video calls available anytime."
+                  "Chian Homestay chỉ nhận đặt cọc qua Zalo 0973 030 110 hoặc website chianhomes.com & App Android. Hỗ trợ Video Call xem phòng trước khi cọc.",
+                  "Deposits are accepted only via official Zalo (0973 030 110) or website chianhomes.com & App Android . Video calls available anytime."
                 )}
               </p>
               <a class="btn btn-secondary btn-sm" href="${esc(DATA.meta.kiotVietUrl)}" target="_blank" rel="noopener">${t("Thanh toán ngay qua KiotViet ↗", "Pay now via KiotViet ↗")}</a>
