@@ -250,6 +250,27 @@ a {
   transform: scale(0.97);
 }
 
+.play-header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform 0.15s, opacity 0.2s;
+}
+
+.play-header-btn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
 /* Mobile Bottom Nav */
 .mobile-bottom-nav {
   display: none;
@@ -1945,4 +1966,104 @@ a {
   .gallery-grid.editorial { column-count: 2; }
   .brand-sub { display: none; }
   .pin-label { font-size: 9px; padding: 1px 4px; }
+  .play-header-btn { display: none; }
+  .app-invite-banner { flex-direction: column; align-items: flex-start; }
+  .play-store-cta { width: 100%; justify-content: center; }
 }
+
+/* Google Play Install CTA (Web Only) */
+.hero-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 248, 240, 0.94);
+  color: #2c1b10;
+  border: 1px solid rgba(255, 248, 240, 0.95);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero-play-btn:hover {
+  background: #ffffff;
+}
+
+.app-invite-banner {
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: linear-gradient(135deg, var(--surface-low) 0%, var(--surface-mid) 100%);
+  border: 1px solid var(--outline-variant);
+}
+
+.app-invite-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.app-invite-logo {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--outline-variant);
+  box-shadow: 0 6px 18px rgba(45, 28, 16, 0.14);
+}
+
+.app-invite-copy h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--text);
+}
+
+.app-invite-copy p:last-child {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  max-width: 560px;
+  line-height: 1.5;
+}
+
+.play-store-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: #1f1712;
+  color: #fff8f0;
+  text-decoration: none;
+  flex-shrink: 0;
+  border: 1px solid rgba(212, 163, 115, 0.35);
+  transition: transform 0.15s, background-color 0.2s;
+}
+
+.play-store-cta:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+  transform: translateY(-1px);
+}
+
+.play-store-cta span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.play-store-cta small {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+  font-weight: 600;
+}
+
+.play-store-cta strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+

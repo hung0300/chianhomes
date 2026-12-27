@@ -4,6 +4,35 @@
   const DATA = window.CHIAN_DATA;
   if (!DATA) return;
 
+  const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.wChianHomestay_18994102";
+  const PLAY_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>`;
+
+  function renderPlayStoreBanner() {
+    return `
+      <div class="section-block">
+        <div class="card app-invite-banner">
+          <div class="app-invite-left">
+            <img src="assets/img/chian_launcher_logo.png" alt="Chian Homes Android App" class="app-invite-logo" />
+            <div class="app-invite-copy">
+              <p class="eyebrow" style="margin:0 0 4px;">${t("Ứng dụng Android chính thức", "Official Android App")}</p>
+              <h3>${t("Cài app Chian Homes trên CH Play", "Install Chian Homes on Google Play")}</h3>
+              <p>${t(
+                "Tra cứu phòng, xem ảnh HD, đặt KiotViet nhanh, đọc Sử Việt Cố đô Hoa Lư và bản đồ du lịch Ninh Bình mượt mà ngay trên điện thoại.",
+                "Browse rooms, HD gallery, instant KiotViet booking, Hoa Lu history & offline-ready Ninh Binh map right on your phone."
+              )}</p>
+            </div>
+          </div>
+          <a href="${PLAY_STORE_URL}" target="_blank" rel="noopener" class="play-store-cta">
+            ${PLAY_ICON_SVG}
+            <span>
+              <small>${t("TẢI NGAY TRÊN", "GET IT ON")}</small>
+              <strong>Google Play</strong>
+            </span>
+          </a>
+        </div>
+      </div>`;
+  }
+
   // ---------- Storage Helpers ----------
   function loadJson(key, fallback) {
     try {
@@ -209,6 +238,7 @@
       navBooking: t("Đặt", "Book"),
       navHistory: t("Sử Việt", "History"),
       navContact: t("Liên hệ", "Info"),
+      headerGetApp: t("Tải app", "Get app"),
     };
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const k = el.getAttribute("data-i18n");
@@ -287,6 +317,7 @@
           <div class="hero-cta-row">
             <button class="btn btn-primary" id="heroBookBtn">${t("Đặt phòng ngay", "Book now")}</button>
             <button class="btn btn-outline" style="color:#fff8f0; border-color:rgba(255,248,240,0.55); background:rgba(31,19,11,0.3);" id="heroRoomsBtn">${t("Xem các hạng phòng", "Explore rooms")}</button>
+            <a href="${PLAY_STORE_URL}" target="_blank" rel="noopener" class="btn hero-play-btn">${PLAY_ICON_SVG} <span>${t("Tải app CH Play", "Get Android App")}</span></a>
             <a href="tel:${esc(DATA.meta.hotlineTel)}" class="btn btn-outline" style="color:#fff8f0; border-color:rgba(255,248,240,0.4);">📞 ${esc(DATA.meta.hotlineDisplay)}</a>
           </div>
         </div>
@@ -433,6 +464,8 @@
             .join("")}
         </div>
       </div>
+
+      ${renderPlayStoreBanner()}
     `;
 
     el.querySelector("#heroBookBtn").onclick = () => switchTab("booking");
@@ -729,7 +762,7 @@
         </p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn btn-primary" id="modalBookRoomBtn">${t("Chọn đặt phòng này", "Book this room")}</button>
-          <a class="btn btn-secondary" href="${esc(DATA.meta.kiotVietUrl)}" target="_blank" rel="noopener">${t("Đặt phòng ↗", "Book ↗")}</a>
+          <a class="btn btn-secondary" href="${esc(DATA.meta.kiotVietUrl)}" target="_blank" rel="noopener">${t("Đặt qua KiotViet ↗", "Book on KiotViet ↗")}</a>
         </div>
       </div>
     `;
@@ -851,7 +884,7 @@
                 <div class="hotel-placeholder-overlay">${t("Ảnh thực tế Chian Hotel đang cập nhật", "Chian Hotel Gallery Coming Soon")}</div>
               </div>
               <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
-                <button class="btn btn-primary" id="hotelGalleryBookBtn">${t("Đặt phòng Chian Hotel", "Book Chian Hotel")}</button>
+                <button class="btn btn-primary" id="hotelGalleryBookBtn">${t("Đặt phòng Chian Hotel (KiotViet)", "Book Chian Hotel (KiotViet)")}</button>
                 <a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&query=20.2732,105.9638" target="_blank" rel="noopener">${t("Xem vị trí 75 Trịnh Tú ↗", "View 75 Trinh Tu Map ↗")}</a>
               </div>
             </div>`
@@ -940,8 +973,8 @@
           <h1 class="page-title">${t("Đặt phòng & Thanh toán", "Reservations & Payment")}</h1>
         </div>
         <div class="segmented-tabs">
-          <button class="seg-btn ${isHomestayKiot ? "active" : ""}" data-btab="kiotviet">${t("Chian Homestay", "Chian Homestay")}</button>
-          <button class="seg-btn ${isHotelKiot ? "active" : ""}" data-btab="kiotviet_hotel">${t("Chian Hotel", "Chian Hotel")}</button>
+          <button class="seg-btn ${isHomestayKiot ? "active" : ""}" data-btab="kiotviet">${t("Chian 1 & 2 (KiotViet)", "Chian 1 & 2")}</button>
+          <button class="seg-btn ${isHotelKiot ? "active" : ""}" data-btab="kiotviet_hotel">${t("Chian Hotel (KiotViet)", "Chian Hotel")}</button>
           <button class="seg-btn ${state.bookingTab === "quick" ? "active" : ""}" data-btab="quick">${t("Tính giá nhanh", "Quick Estimate")}</button>
         </div>
       </div>
@@ -959,8 +992,8 @@
                   ${
                     isHotelKiot
                       ? t(
-                          "Liên kết đặt phòng chính thức cho Chian Hotel tại 75 Đường Trịnh Tú, TP. Hoa Lư, Ninh Bình.",
-                          "Official booking portal for Chian Hotel at 75 Trinh Tu St, Hoa Lu, Ninh Binh."
+                          "Liên kết đặt phòng KiotViet chính thức cho Chian Hotel tại 75 Đường Trịnh Tú, TP. Hoa Lư, Ninh Bình.",
+                          "Official KiotViet booking portal for Chian Hotel at 75 Trinh Tu St, Hoa Lu, Ninh Binh."
                         )
                       : t(
                           "Đồng bộ trực tiếp với KiotViet Hotel — đơn đặt phòng và thanh toán QR chuyển thẳng về Chian Homestay Hoa Lư.",
@@ -1112,8 +1145,8 @@
               </div>
               <p style="font-size:12px; color:var(--text-muted); margin:4px 0 0;">
                 ${t(
-                  "Chian Homestay chỉ nhận đặt cọc qua Zalo 0973 030 110 hoặc website chianhomes.com & App Android. Hỗ trợ Video Call xem phòng trước khi cọc.",
-                  "Deposits are accepted only via official Zalo (0973 030 110) or website chianhomes.com & App Android . Video calls available anytime."
+                  "Chian Homestay chỉ nhận đặt cọc qua Zalo 0973 030 110 hoặc KiotViet chính thức. Hỗ trợ Video Call xem phòng trước khi cọc.",
+                  "Deposits are accepted only via official Zalo (0973 030 110) or KiotViet portal. Video calls available anytime."
                 )}
               </p>
               <a class="btn btn-secondary btn-sm" href="${esc(DATA.meta.kiotVietUrl)}" target="_blank" rel="noopener">${t("Thanh toán ngay qua KiotViet ↗", "Pay now via KiotViet ↗")}</a>
@@ -1763,6 +1796,8 @@
             .join("")}
         </div>
       </div>
+
+      ${renderPlayStoreBanner()}
     `;
 
     el.querySelectorAll("[data-mapmode]").forEach((btn) => {
