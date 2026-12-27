@@ -72,7 +72,7 @@
     galLimit: 36,
 
     // Booking
-    bookingTab: "kiotviet", // 'kiotviet' | 'quick'
+    bookingTab: "kiotviet", // 'kiotviet' | 'kiotviet_hotel' | 'quick'
     bookingRoomId: DATA.rooms[0]?.id || "a_class",
     checkIn: formatDateInput(1),
     checkOut: formatDateInput(2),
@@ -100,6 +100,9 @@
     mapOrigin: "CHIAN_1",
     mapCategory: "ALL",
     selectedSpotId: DATA.ninhBinhSpots[0]?.id || "hang_mua",
+    mapZoom: 1,
+    mapPanX: 0,
+    mapPanY: 0,
 
     // Lightbox
     lightboxList: [],
@@ -358,7 +361,8 @@
                     <div class="card-footer-actions">
                       ${
                         b.isComingSoon
-                          ? `<button class="btn btn-tonal btn-sm" data-go-contact-origin="CHIAN_HOTEL">${t("Xem vị trí & liên hệ", "View location & info")}</button>`
+                          ? `<button class="btn btn-primary btn-sm" data-book-hotel="1">${t("Đặt Chian Hotel", "Book Chian Hotel")}</button>
+                             <button class="btn btn-tonal btn-sm" data-go-contact-origin="CHIAN_HOTEL">${t("Vị trí", "Location")}</button>`
                           : `<button class="btn btn-primary btn-sm" data-branch-rooms="${esc(b.id)}">${t("Xem phòng tại đây", "View rooms")}</button>`
                       }
                       <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}">${t("Google Maps", "Google Maps")}</a>
@@ -476,6 +480,12 @@
       btn.onclick = () => {
         state.mapOrigin = btn.getAttribute("data-go-contact-origin");
         switchTab("contact");
+      };
+    });
+    el.querySelectorAll("[data-book-hotel]").forEach((btn) => {
+      btn.onclick = () => {
+        state.bookingTab = "kiotviet_hotel";
+        switchTab("booking");
       };
     });
     el.querySelectorAll("[data-preview-idx]").forEach((tile) => {
@@ -753,12 +763,18 @@
     openModal();
   }
 
-  // ---------- 3. GALLERY (171 photos, Chian 1 first) ----------
+  // ---------- 3. GALLERY (HD Chian 1 first, Chian 2, Chian Hotel placeholder) ----------
   function renderGallery() {
     const el = document.getElementById("tab-gallery");
+    const isHotelTab = state.galBranch === "CHIAN_HOTEL";
+    const chian1Count = DATA.gallery.filter((p) => p.branchId === "CHIAN_1").length;
+    const chian2Count = DATA.gallery.filter((p) => p.branchId === "CHIAN_2").length;
+    const hotelPhotos = DATA.gallery.filter((p) => p.branchId === "CHIAN_HOTEL");
+
     const branchFiltered = DATA.gallery.filter((p) => {
       if (state.galBranch === "CHIAN_1") return p.branchId === "CHIAN_1";
       if (state.galBranch === "CHIAN_2") return p.branchId === "CHIAN_2";
+      if (state.galBranch === "CHIAN_HOTEL") return p.branchId === "CHIAN_HOTEL";
       return true;
     });
     const albumsAvailable = ["ALL", ...new Set(branchFiltered.map((p) => p.album))];
@@ -770,13 +786,13 @@
 
     el.innerHTML = `
       <div class="gallery-cover">
-        <img src="assets/img/gal_ext_day_00.jpg" alt="Chian Homes Gallery" />
+        <img src="assets/img/real_chian1_day.jpg" alt="Chian Homes Gallery" />
         <div class="gallery-cover-overlay"></div>
         <div class="gallery-cover-inner">
           <p class="eyebrow" style="color:rgba(255,248,240,0.85);">NINH BÌNH • HOA LƯ &amp; HANG MÚA</p>
           <h1>Chian Homes</h1>
           <p style="margin:0; font-size:13px; letter-spacing:0.14em; text-transform:uppercase; opacity:0.9;">
-            ${t(`BỘ SƯU TẬP ${DATA.gallery.length} ẢNH THỰC TẾ`, `${DATA.gallery.length} AUTHENTIC PHOTOGRAPHS`)}
+            ${t(`BỘ SƯU TẬP ${DATA.gallery.length} ẢNH HD THỰC TẾ`, `${DATA.gallery.length} HD AUTHENTIC PHOTOGRAPHS`)}
           </p>
         </div>
       </div>
@@ -786,8 +802,9 @@
           <div class="chip-row">
             ${[
               ["ALL", `${t("TẤT CẢ", "ALL")} (${DATA.gallery.length})`],
-              ["CHIAN_1", `CHIAN 1 (${DATA.gallery.filter((p) => p.branchId === "CHIAN_1").length})`],
-              ["CHIAN_2", `CHIAN 2 (${DATA.gallery.filter((p) => p.branchId === "CHIAN_2").length})`],
+              ["CHIAN_1", `CHIAN 1 (${chian1Count})`],
+              ["CHIAN_2", `CHIAN 2 (${chian2Count})`],
+              ["CHIAN_HOTEL", hotelPhotos.length ? `CHIAN HOTEL (${hotelPhotos.length})` : t("CHIAN HOTEL (Sắp cập nhật)", "CHIAN HOTEL (Soon)")],
             ]
               .map(
                 ([k, lbl]) =>
@@ -795,41 +812,69 @@
               )
               .join("")}
           </div>
-          <div class="segmented-tabs">
-            <button class="seg-btn ${state.galLayout === "grid" ? "active" : ""}" data-glayout="grid">${t("Lưới", "Grid")}</button>
-            <button class="seg-btn ${state.galLayout === "editorial" ? "active" : ""}" data-glayout="editorial">${t("Tạp chí", "Editorial")}</button>
-          </div>
+          ${
+            !isHotelTab || hotelPhotos.length
+              ? `<div class="segmented-tabs">
+                  <button class="seg-btn ${state.galLayout === "grid" ? "active" : ""}" data-glayout="grid">${t("Lưới", "Grid")}</button>
+                  <button class="seg-btn ${state.galLayout === "editorial" ? "active" : ""}" data-glayout="editorial">${t("Tạp chí", "Editorial")}</button>
+                </div>`
+              : ""
+          }
         </div>
-        <div class="chip-row">
-          ${albumsAvailable
-            .map((a) => {
-              const cnt = a === "ALL" ? branchFiltered.length : branchFiltered.filter((p) => p.album === a).length;
-              return `<button class="chip ${state.galAlbum === a ? "active" : ""}" data-galbum="${a}">${esc(albumLabel(a))} (${cnt})</button>`;
-            })
-            .join("")}
-        </div>
-      </div>
-
-      <div class="gallery-grid ${state.galLayout === "editorial" ? "editorial" : ""}">
-        ${visible
-          .map(
-            (p, idx) => `
-            <div class="gallery-item" data-gal-idx="${idx}">
-              <img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" />
-              <div class="gallery-caption">${esc(isEn() ? albumLabel(p.album) : p.title)}</div>
-            </div>`
-          )
-          .join("")}
+        ${
+          !isHotelTab || hotelPhotos.length
+            ? `<div class="chip-row">
+                ${albumsAvailable
+                  .map((a) => {
+                    const cnt = a === "ALL" ? branchFiltered.length : branchFiltered.filter((p) => p.album === a).length;
+                    return `<button class="chip ${state.galAlbum === a ? "active" : ""}" data-galbum="${a}">${esc(albumLabel(a))} (${cnt})</button>`;
+                  })
+                  .join("")}
+              </div>`
+            : ""
+        }
       </div>
 
       ${
-        finalPhotos.length > state.galLimit
-          ? `<div class="load-more-wrap">
-              <button class="btn btn-primary" id="galLoadMoreBtn">
-                ${t(`Xem thêm ảnh (${finalPhotos.length - state.galLimit} ảnh còn lại)`, `Load more (${finalPhotos.length - state.galLimit} remaining)`)}
-              </button>
+        isHotelTab && hotelPhotos.length === 0
+          ? `<div class="card hotel-placeholder-card">
+              <span class="badge badge-coming-soon">${t("Sắp đi vào hoạt động", "Opening soon")}</span>
+              <h2 class="section-title">Chian Hotel &bull; 75 Trịnh Tú</h2>
+              <p style="max-width:560px; margin:0; color:var(--text-muted); font-size:14px;">
+                ${t(
+                  "Bộ sưu tập ảnh thực tế của Chian Hotel (75 Đường Trịnh Tú, KĐT Xuân Thành, TP. Hoa Lư, Ninh Bình) đang được hoàn thiện và sẽ sớm được cập nhật tại đây.",
+                  "Authentic photography for Chian Hotel (75 Trinh Tu St, Xuan Thanh Urban Area, Hoa Lu, Ninh Binh) is being prepared and will be published here soon."
+                )}
+              </p>
+              <div class="hotel-placeholder-preview">
+                <img src="assets/img/real_chian1_night_walk.jpg" alt="Chian Hotel preview" />
+                <div class="hotel-placeholder-overlay">${t("Ảnh thực tế Chian Hotel đang cập nhật", "Chian Hotel Gallery Coming Soon")}</div>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+                <button class="btn btn-primary" id="hotelGalleryBookBtn">${t("Đặt phòng Chian Hotel (KiotViet)", "Book Chian Hotel (KiotViet)")}</button>
+                <a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&query=20.2732,105.9638" target="_blank" rel="noopener">${t("Xem vị trí 75 Trịnh Tú ↗", "View 75 Trinh Tu Map ↗")}</a>
+              </div>
             </div>`
-          : ""
+          : `<div class="gallery-grid ${state.galLayout === "editorial" ? "editorial" : ""}">
+              ${visible
+                .map(
+                  (p, idx) => `
+                  <div class="gallery-item" data-gal-idx="${idx}">
+                    <img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" />
+                    <div class="gallery-caption">${esc(isEn() ? albumLabel(p.album) : p.title)}</div>
+                  </div>`
+                )
+                .join("")}
+            </div>
+            ${
+              finalPhotos.length > state.galLimit
+                ? `<div class="load-more-wrap">
+                    <button class="btn btn-primary" id="galLoadMoreBtn">
+                      ${t(`Xem thêm ảnh (${finalPhotos.length - state.galLimit} ảnh còn lại)`, `Load more (${finalPhotos.length - state.galLimit} remaining)`)}
+                    </button>
+                  </div>`
+                : ""
+            }`
       }
     `;
 
@@ -861,6 +906,13 @@
         renderGallery();
       };
     }
+    const hotelBookBtn = el.querySelector("#hotelGalleryBookBtn");
+    if (hotelBookBtn) {
+      hotelBookBtn.onclick = () => {
+        state.bookingTab = "kiotviet_hotel";
+        switchTab("booking");
+      };
+    }
     el.querySelectorAll("[data-gal-idx]").forEach((item) => {
       item.onclick = () => openLightbox(finalPhotos, Number(item.getAttribute("data-gal-idx")));
     });
@@ -877,40 +929,58 @@
       .reduce((acc, a) => acc + a.priceVnd, 0);
     const grandTotal = roomSubtotal + addOnsSubtotal;
 
+    const hotelKiotUrl = DATA.meta.chianHotelKiotVietUrl || "https://bookhotel.kiotviet.vn/chianhotel";
+    const isHomestayKiot = state.bookingTab === "kiotviet";
+    const isHotelKiot = state.bookingTab === "kiotviet_hotel";
+    const activeKiotUrl = isHotelKiot ? hotelKiotUrl : DATA.meta.kiotVietUrl;
+
     el.innerHTML = `
       <div class="page-header">
         <div>
           <h1 class="page-title">${t("Đặt phòng & Thanh toán", "Reservations & Payment")}</h1>
         </div>
         <div class="segmented-tabs">
-          <button class="seg-btn ${state.bookingTab === "kiotviet" ? "active" : ""}" data-btab="kiotviet">${t("Đặt KiotViet", "KiotViet Online")}</button>
+          <button class="seg-btn ${isHomestayKiot ? "active" : ""}" data-btab="kiotviet">${t("Chian 1 & 2 (KiotViet)", "Chian 1 & 2")}</button>
+          <button class="seg-btn ${isHotelKiot ? "active" : ""}" data-btab="kiotviet_hotel">${t("Chian Hotel (KiotViet)", "Chian Hotel")}</button>
           <button class="seg-btn ${state.bookingTab === "quick" ? "active" : ""}" data-btab="quick">${t("Tính giá nhanh", "Quick Estimate")}</button>
         </div>
       </div>
 
       ${
-        state.bookingTab === "kiotviet"
+        isHomestayKiot || isHotelKiot
           ? `
           <div class="card kiotviet-card">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-              <p style="margin:0; font-size:14px; color:var(--text-muted); max-width:680px;">
-                ${t(
-                  "Đồng bộ trực tiếp với KiotViet Hotel — đơn đặt phòng và thanh toán QR chuyển thẳng về Chian Homestay Hoa Lư.",
-                  "Live KiotViet booking engine — reservations & QR payments sync directly to Chian Homestay Hoa Lu."
-                )}
-              </p>
+              <div>
+                <h3 style="margin:0 0 4px; font-family:var(--font-display); font-size:20px;">
+                  ${isHotelKiot ? t("Chian Hotel • 75 Trịnh Tú", "Chian Hotel • 75 Trinh Tu") : t("Chian 1 & Chian 2 • Hoa Lư & Hang Múa", "Chian 1 & Chian 2 • Hoa Lu & Mua Cave")}
+                </h3>
+                <p style="margin:0; font-size:13.5px; color:var(--text-muted); max-width:680px;">
+                  ${
+                    isHotelKiot
+                      ? t(
+                          "Liên kết đặt phòng KiotViet chính thức cho Chian Hotel tại 75 Đường Trịnh Tú, TP. Hoa Lư, Ninh Bình.",
+                          "Official KiotViet booking portal for Chian Hotel at 75 Trinh Tu St, Hoa Lu, Ninh Binh."
+                        )
+                      : t(
+                          "Đồng bộ trực tiếp với KiotViet Hotel — đơn đặt phòng và thanh toán QR chuyển thẳng về Chian Homestay Hoa Lư.",
+                          "Live KiotViet booking engine — reservations & QR payments sync directly to Chian Homestay Hoa Lu."
+                        )
+                  }
+                </p>
+              </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <a class="btn btn-primary" href="${esc(DATA.meta.kiotVietUrl)}" target="_blank" rel="noopener">${t("Mở trang đặt phòng KiotViet ↗", "Open KiotViet Portal ↗")}</a>
+                <a class="btn btn-primary" href="${esc(activeKiotUrl)}" target="_blank" rel="noopener">${isHotelKiot ? t("Mở KiotViet Chian Hotel ↗", "Open Chian Hotel Portal ↗") : t("Mở trang đặt phòng KiotViet ↗", "Open KiotViet Portal ↗")}</a>
                 <button class="btn btn-outline" id="switchQuickBtn">${t("Tính giá nhanh", "Quick estimate")}</button>
               </div>
             </div>
             <div class="kiotviet-frame-wrap">
-              <iframe src="${esc(DATA.meta.kiotVietUrl)}" title="KiotViet Chian Homes" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <iframe src="${esc(activeKiotUrl)}" title="${isHotelKiot ? "KiotViet Chian Hotel" : "KiotViet Chian Homes"}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
             </div>
             <p style="margin:0; font-size:12px; color:var(--text-muted);">
               ${t(
-                "Nếu khung đặt phòng bên trên không hiển thị do trình duyệt chặn nhúng chéo, hãy bấm nút “Mở trang đặt phòng KiotViet ↗” phía trên.",
-                "If the embedded frame is blocked by your browser, use the 'Open KiotViet Portal ↗' button above."
+                "Nếu khung đặt phòng bên trên không hiển thị do trình duyệt chặn nhúng chéo, hãy bấm nút mở KiotViet phía trên.",
+                "If the embedded frame is blocked by your browser, use the 'Open KiotViet' button above."
               )}
             </p>
           </div>
@@ -1555,35 +1625,46 @@
         </div>
 
         <div class="card map-card">
-          <div class="map-viewport" style="aspect-ratio:${bounds.aspectRatio};">
-            <img src="${esc(bounds.image)}" alt="Bản đồ Ninh Bình" />
-            <svg class="map-route-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-              <line x1="${originPt.x}" y1="${originPt.y}" x2="${spotPt.x}" y2="${spotPt.y}" stroke="#c0392b" stroke-width="0.65" stroke-dasharray="1.8 1.2" />
-            </svg>
-            ${spots
-              .filter((s) => inBounds(bounds, s.lat, s.lng))
-              .map((s) => {
-                const pt = projectPct(bounds, s.lat, s.lng);
-                const active = s.id === selectedSpot.id;
-                return `
-                  <button class="map-pin ${active ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-spot="${esc(s.id)}" title="${esc(s.nameVi)}">
-                    <span class="pin-dot spot ${active ? "active" : ""}"></span>
-                    <span class="pin-label">${esc(SHORT_PIN_LABELS[s.id] || s.nameVi)}</span>
-                  </button>`;
-              })
-              .join("")}
-            ${DATA.maps.origins
-              .filter((o) => inBounds(bounds, o.lat, o.lng))
-              .map((o) => {
-                const pt = projectPct(bounds, o.lat, o.lng);
-                const cls = o.id === "CHIAN_1" ? "origin-c1" : o.id === "CHIAN_2" ? "origin-c2" : "origin-ch";
-                return `
-                  <button class="map-pin origin ${o.id === originObj.id ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-origin="${esc(o.id)}" title="${esc(o.shortVi)}">
-                    <span class="pin-dot ${cls}">${esc(o.code)}</span>
-                    <span class="pin-label">${esc(o.code)}</span>
-                  </button>`;
-              })
-              .join("")}
+          <div class="map-viewport" id="mapViewport" style="aspect-ratio:${bounds.aspectRatio};">
+            <div class="map-stage ${state.mapZoom > 1 ? "zoomed" : ""}" id="mapStage" style="transform: translate(${state.mapPanX}px, ${state.mapPanY}px) scale(${state.mapZoom});">
+              <img src="${esc(bounds.image)}" alt="Bản đồ Ninh Bình" draggable="false" />
+              <svg class="map-route-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line x1="${originPt.x}" y1="${originPt.y}" x2="${spotPt.x}" y2="${spotPt.y}" stroke="#c0392b" stroke-width="${Math.max(0.32, 0.65 / Math.sqrt(state.mapZoom))}" stroke-dasharray="1.8 1.2" />
+              </svg>
+              ${spots
+                .filter((s) => inBounds(bounds, s.lat, s.lng))
+                .map((s) => {
+                  const pt = projectPct(bounds, s.lat, s.lng);
+                  const active = s.id === selectedSpot.id;
+                  return `
+                    <button class="map-pin ${active ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-spot="${esc(s.id)}" title="${esc(s.nameVi)}">
+                      <span class="pin-dot spot ${active ? "active" : ""}"></span>
+                      <span class="pin-label">${esc(SHORT_PIN_LABELS[s.id] || s.nameVi)}</span>
+                    </button>`;
+                })
+                .join("")}
+              ${DATA.maps.origins
+                .filter((o) => inBounds(bounds, o.lat, o.lng))
+                .map((o) => {
+                  const pt = projectPct(bounds, o.lat, o.lng);
+                  const cls = o.id === "CHIAN_1" ? "origin-c1" : o.id === "CHIAN_2" ? "origin-c2" : "origin-ch";
+                  return `
+                    <button class="map-pin origin ${o.id === originObj.id ? "active" : ""}" style="left:${pt.x}%; top:${pt.y}%;" data-pin-origin="${esc(o.id)}" title="${esc(o.shortVi)}">
+                      <span class="pin-dot ${cls}">${esc(o.code)}</span>
+                      <span class="pin-label">${esc(o.code)}</span>
+                    </button>`;
+                })
+                .join("")}
+            </div>
+            <div class="map-zoom-controls" aria-label="Map zoom controls">
+              <button type="button" class="map-zoom-btn" id="mapZoomIn" title="${t("Phóng to", "Zoom in")}" ${state.mapZoom >= 3 ? "disabled" : ""}>+</button>
+              <button type="button" class="map-zoom-btn" id="mapZoomOut" title="${t("Thu nhỏ", "Zoom out")}" ${state.mapZoom <= 1 ? "disabled" : ""}>−</button>
+              ${
+                state.mapZoom > 1
+                  ? `<button type="button" class="map-zoom-btn reset" id="mapZoomReset" title="${t("Đặt lại thu phóng", "Reset zoom")}">${Math.round(state.mapZoom * 100)}%</button>`
+                  : ""
+              }
+            </div>
             <span class="map-attribution">© Esri &bull; OpenStreetMap</span>
           </div>
 
@@ -1687,6 +1768,9 @@
     el.querySelectorAll("[data-mapmode]").forEach((btn) => {
       btn.onclick = () => {
         state.mapMode = btn.getAttribute("data-mapmode");
+        state.mapZoom = 1;
+        state.mapPanX = 0;
+        state.mapPanY = 0;
         // If switching to Hoa Lu zoom and current spot is outside, jump to Hang Mua
         if (state.mapMode === "hoalu" && !inBounds(DATA.maps.hoalu, selectedSpot.lat, selectedSpot.lng)) {
           state.selectedSpotId = "hang_mua";
@@ -1694,6 +1778,82 @@
         renderContact();
       };
     });
+
+    // Zoom In / Out / Reset + smooth drag-to-pan when zoomed
+    const viewport = el.querySelector("#mapViewport");
+    const stage = el.querySelector("#mapStage");
+    const clampPan = (px, py, z) => {
+      if (!viewport || z <= 1) return [0, 0];
+      const maxX = ((viewport.clientWidth * (z - 1)) / 2);
+      const maxY = ((viewport.clientHeight * (z - 1)) / 2);
+      return [Math.max(-maxX, Math.min(maxX, px)), Math.max(-maxY, Math.min(maxY, py))];
+    };
+    const zoomInBtn = el.querySelector("#mapZoomIn");
+    const zoomOutBtn = el.querySelector("#mapZoomOut");
+    const zoomResetBtn = el.querySelector("#mapZoomReset");
+    if (zoomInBtn) {
+      zoomInBtn.onclick = () => {
+        state.mapZoom = Math.min(3, +(state.mapZoom + 0.5).toFixed(2));
+        [state.mapPanX, state.mapPanY] = clampPan(state.mapPanX, state.mapPanY, state.mapZoom);
+        renderContact();
+      };
+    }
+    if (zoomOutBtn) {
+      zoomOutBtn.onclick = () => {
+        state.mapZoom = Math.max(1, +(state.mapZoom - 0.5).toFixed(2));
+        [state.mapPanX, state.mapPanY] = clampPan(state.mapPanX, state.mapPanY, state.mapZoom);
+        renderContact();
+      };
+    }
+    if (zoomResetBtn) {
+      zoomResetBtn.onclick = () => {
+        state.mapZoom = 1;
+        state.mapPanX = 0;
+        state.mapPanY = 0;
+        renderContact();
+      };
+    }
+    if (stage && viewport) {
+      let dragging = false;
+      let startX = 0, startY = 0, baseX = 0, baseY = 0, moved = false;
+      stage.addEventListener("pointerdown", (e) => {
+        if (state.mapZoom <= 1 || e.target.closest("button")) return;
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        baseX = state.mapPanX;
+        baseY = state.mapPanY;
+        stage.classList.add("dragging");
+        stage.setPointerCapture(e.pointerId);
+      });
+      stage.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+        const [nx, ny] = clampPan(baseX + dx, baseY + dy, state.mapZoom);
+        state.mapPanX = nx;
+        state.mapPanY = ny;
+        stage.style.transform = `translate(${nx}px, ${ny}px) scale(${state.mapZoom})`;
+      });
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        stage.classList.remove("dragging");
+      };
+      stage.addEventListener("pointerup", endDrag);
+      stage.addEventListener("pointercancel", endDrag);
+      viewport.addEventListener("wheel", (e) => {
+        if (!e.ctrlKey && state.mapZoom <= 1) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.25 : -0.25;
+        state.mapZoom = Math.max(1, Math.min(3, +(state.mapZoom + delta).toFixed(2)));
+        [state.mapPanX, state.mapPanY] = clampPan(state.mapPanX, state.mapPanY, state.mapZoom);
+        renderContact();
+      }, { passive: false });
+    }
+
     el.querySelectorAll("[data-pin-spot], [data-pick-spot]").forEach((btn) => {
       btn.onclick = () => {
         state.selectedSpotId = btn.getAttribute("data-pin-spot") || btn.getAttribute("data-pick-spot");
